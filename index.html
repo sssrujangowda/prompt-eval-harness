@@ -35,7 +35,7 @@ td.no{background:var(--bad-bg)}
 .case .scroll{margin-top:8px}
 .case table{min-width:720px;table-layout:fixed}
 .case p{margin:0}
-select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+select,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 details{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 16px}
 summary{cursor:pointer;font-weight:600}
 pre{white-space:pre-wrap;font-size:13px;margin:10px 0 0}
@@ -45,8 +45,10 @@ pre{white-space:pre-wrap;font-size:13px;margin:10px 0 0}
 <main>
   <h1>Prompt eval harness</h1>
   <p>A prompt edit can quietly make an LLM worse. Here, every prompt version answers the same made-up test cases, each field is graded, and a release gate decides whether the new version may replace the current one.</p>
-  <p class="muted" id="run">Loading results…</p>
+  <p class="muted" id="run" role="status">Loading results…</p>
+  <button id="reload" hidden>Reload</button>
 
+  <div id="results" hidden>
   <h2>Two models, same prompts and cases</h2>
   <p class="muted">Held-out score and cost per 1,000 calls. "Released" and "blocked" are the gate's decisions for that model.</p>
   <div class="scroll"><table class="num" id="models"></table></div>
@@ -95,6 +97,7 @@ pre{white-space:pre-wrap;font-size:13px;margin:10px 0 0}
 
   <h2>The prompts</h2>
   <div id="prompts"></div>
+  </div>
 
   <p class="muted" style="margin-top:40px">All companies are made up. <a href="https://github.com/sssrujangowda/prompt-eval-harness">Code and README</a></p>
 </main>
@@ -185,7 +188,13 @@ function renderDetails(data) {
   $("split").onchange = () => renderCases(data);
 }
 
-const load = model => fetch(`results/${model}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+// Try once more after a second, in case the connection dropped.
+const load = (model, retries = 1) => fetch(`results/${model}.json`)
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .catch(error => {
+    if (!retries) throw error;
+    return new Promise(done => setTimeout(done, 1000)).then(() => load(model, retries - 1));
+  });
 Promise.all(Object.keys(MODELS).map(load)).then(all => {
   const {date, method, effort, runs} = all[0].run;
   const size = s => all[0].examples.filter(e => e.split === s).length;
@@ -197,9 +206,13 @@ Promise.all(Object.keys(MODELS).map(load)).then(all => {
   renderDetails(all[0]);
   $("prompts").append(...Object.entries(all[0].versions).map(([name, v]) =>
     el("details", null, "", [el("summary", name), el("pre", v.prompt)])));
+  $("results").hidden = false;
 }).catch(error => {
-  $("run").textContent = `Could not load the results (${error.message}). If you opened the file directly, run: python -m http.server`;
+  console.error(error);
+  $("run").textContent = "Results didn't load. Refresh the page.";
+  $("reload").hidden = false;
 });
+$("reload").onclick = () => location.reload();
 </script>
 </body>
 </html>
