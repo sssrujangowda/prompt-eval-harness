@@ -16,6 +16,8 @@ h2{font-size:21px;margin:40px 0 4px}
 p{max-width:760px;margin:0 0 14px}
 .muted{color:var(--muted);font-size:14px}
 a{color:var(--accent)}
+.rules{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.rules li{padding:3px 0}
 .gate{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
 .card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px}
 .card.pass{border-left:5px solid var(--good)}
@@ -42,20 +44,38 @@ pre{white-space:pre-wrap;font-size:13px;margin:10px 0 0}
 <body>
 <main>
   <h1>Prompt eval harness</h1>
-  <p>A prompt edit can quietly make an LLM worse. Here, every prompt version answers the same test set, each field is graded, and a release gate decides whether the new version may replace the current one.</p>
+  <p>A prompt edit can quietly make an LLM worse. Here, every prompt version answers the same made-up test cases, each field is graded, and a release gate decides whether the new version may replace the current one.</p>
   <p class="muted" id="run">Loading results…</p>
 
   <h2>Release gate</h2>
   <p class="muted" id="rule"></p>
   <div class="gate" id="gate"></div>
 
-  <h2>Scores by version and field</h2>
-  <div class="scroll"><table class="num" id="scores"></table></div>
+  <h2>Held-out scores</h2>
+  <p class="muted">These decide the gate. The prompts were frozen before these cases were written. Each score is the average of the runs, with the lowest and highest run beside it.</p>
+  <div class="scroll"><table class="num" id="heldout"></table></div>
+  <p class="muted" style="margin-top:10px">Made-up values: answers given for a field the text does not state, per run.</p>
+
+  <h2>Tuning scores</h2>
+  <p class="muted">The cases used while editing the prompts. Shown for comparison only.</p>
+  <div class="scroll"><table class="num" id="tuning"></table></div>
+
+  <h2>Cost and speed per call</h2>
+  <div class="scroll"><table class="num" id="usage"></table></div>
+  <p class="muted" style="margin-top:10px" id="usage-note"></p>
 
   <h2>Failing cases, side by side</h2>
-  <p class="muted">Every example that at least one version got wrong.</p>
-  <label>Show failures in <select id="field"></select></label> <span class="muted" id="count" role="status"></span>
+  <p class="muted">Every example that at least one version got wrong in at least one run.</p>
+  <label>Show <select id="split"><option value="all">both sets</option><option value="heldout">held-out set</option><option value="tuning">tuning set</option></select></label>
+  <span class="muted" id="count" role="status"></span>
   <div id="cases"></div>
+
+  <h2>What this does not show</h2>
+  <ul class="muted" style="max-width:760px">
+    <li>v2 and v3 both reach 100%, so these cases cannot tell them apart. Harder cases might.</li>
+    <li>v1 was already close. A few answers separate it from v2, so the gap is small.</li>
+    <li>The same author wrote the prompts and both sets, with AI help. One model was tested.</li>
+  </ul>
 
   <h2>The prompts</h2>
   <div id="prompts"></div>
@@ -76,56 +96,69 @@ function el(tag, text, className, children = []) {
   node.append(...children);
   return node;
 }
-const row = (cells) => el("tr", null, "", cells);
+const row = cells => el("tr", null, "", cells);
+const table = (id, heads, rows) => $(id).append(
+  el("thead", null, "", [row(heads.map(h => el("th", h)))]),
+  el("tbody", null, "", rows.map(([first, ...rest]) => row([el("th", first), ...rest.map(t => el("td", t))]))));
 
 function renderGate({gate}) {
-  $("rule").textContent = `A version passes only if it beats the current version and scores at least ${pct(gate.pass_mark)}. ` +
+  $("rule").textContent = `A new version must pass every rule on the held-out set. ` +
     `The current version at the start was ${gate.starting_version}. Released now: ${gate.released}.`;
   $("gate").append(...gate.decisions.map(d => el("div", null, "card " + (d.passed ? "pass" : "fail"), [
-    el("strong", `${d.version}: ${d.passed ? "✓ passed" : "✗ blocked"}`, d.passed ? "ok" : "no"),
-    el("p", d.reason),
+    el("strong", `${d.version} against ${d.compared_with}: ${d.passed ? "✓ passed" : "✗ blocked"}`, d.passed ? "ok" : "no"),
+    el("ul", null, "rules", d.rules.map(r => el("li", null, "", [
+      el("span", (r.passed ? "✓ " : "✗ ") + r.rule, r.passed ? "ok" : "no"),
+      el("span", " · " + r.detail.replace(/company_name|founded_year|hq_city|category/, label)),
+    ]))),
   ])));
 }
 
-function renderScores({versions, fields}) {
-  $("scores").append(
-    el("thead", null, "", [row(["Version", "Overall", ...fields.map(label)].map(t => el("th", t)))]),
-    el("tbody", null, "", Object.entries(versions).map(([name, v]) => row([
-      el("th", name), el("td", null, "", [el("strong", pct(v.overall))]), ...fields.map(f => el("td", pct(v.fields[f]))),
-    ]))));
+function renderTables({versions, fields, run}) {
+  const all = Object.entries(versions);
+  for (const split of ["heldout", "tuning"]) {
+    table(split, ["Version", "Overall", "Lowest to highest run", ...fields.map(label), "Made-up values"],
+      all.map(([name, v]) => {
+        const s = v.scores[split];
+        return [name, pct(s.overall), `${pct(s.lowest)} to ${pct(s.highest)}`, ...fields.map(f => pct(s.fields[f])), s.made_up.toFixed(1)];
+      }));
+  }
+  table("usage", ["Version", "Input tokens", "Output tokens", "Cost per 1,000 calls", "Typical time (median)"],
+    all.map(([name, {usage: u}]) => [name, u.input_tokens.toFixed(0), u.output_tokens.toFixed(0),
+      "$" + u.cost_per_1000.toFixed(2), u.median_seconds.toFixed(1) + " s"]));
+  $("usage-note").textContent = "Cost is worked out from the token counts at the public list price, without discounts." +
+    (run.preamble_tokens ? ` The command-line tool adds about ${run.preamble_tokens} tokens of its own to every call; those are left out.` : "");
 }
 
-function renderCases({versions, fields}) {
-  const chosen = $("field").value;
-  const names = Object.keys(versions);
-  const shownFields = chosen === "all" ? fields : [chosen];
-  const failing = versions[names[0]].cases.map((_, i) => names.map(n => versions[n].cases[i]))
-    .filter(sameCase => sameCase.some(c => shownFields.some(f => !c.marks[f])));
-  const total = versions[names[0]].cases.length;
-  $("count").textContent = `${failing.length} of ${total} examples`;
-  $("cases").replaceChildren(...failing.map(sameCase => {
-    const {id, tests, text, expected} = sameCase[0];
-    const badFields = shownFields.filter(f => sameCase.some(c => !c.marks[f]));
-    return el("div", null, "card case", [
-      el("strong", `#${id} · ${tests}`),
-      el("p", text, "muted"),
-      el("div", null, "scroll", [el("table", null, "", [
-        el("thead", null, "", [row(["Field", "Expected", ...names].map(t => el("th", t)))]),
-        el("tbody", null, "", badFields.map(f => row([
-          el("th", label(f)), el("td", show(expected[f])),
-          ...sameCase.map(c => el("td", (c.marks[f] ? "✓ " : "✗ ") + show(c.answer[f]), c.marks[f] ? "ok" : "no")),
-        ]))),
-      ])]),
-    ]);
-  }));
+function renderCases({versions, fields, examples}) {
+  const names = Object.keys(versions), chosen = $("split").value;
+  const pool = examples.filter(e => chosen === "all" || e.split === chosen);
+  const failing = pool.map(e => ({e, bad: fields.filter(f => names.some(n => versions[n].cases[e.id].some(r => !r.marks[f])))}))
+    .filter(x => x.bad.length);
+  $("count").textContent = `${failing.length} of ${pool.length} examples`;
+  $("cases").replaceChildren(...failing.map(({e, bad}) => el("div", null, "card case", [
+    el("strong", `#${e.id} · ${e.tests} · ${e.split === "heldout" ? "held-out" : "tuning"}`),
+    el("p", e.text, "muted"),
+    el("div", null, "scroll", [el("table", null, "", [
+      el("thead", null, "", [row(["Field", "Expected", ...names].map(t => el("th", t)))]),
+      el("tbody", null, "", bad.map(f => row([
+        el("th", label(f)), el("td", show(e.expected[f])),
+        ...names.map(n => {
+          const runs = versions[n].cases[e.id], right = runs.filter(r => r.marks[f]).length;
+          const answers = [...new Set(runs.map(r => show(r.answer[f])))].join(" / ");
+          return el("td", `${right === runs.length ? "✓" : "✗"} ${answers} (${right} of ${runs.length} runs right)`, right === runs.length ? "ok" : "no");
+        }),
+      ]))),
+    ])]),
+  ])));
 }
 
 fetch("results/results.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
-  const {model, date, method, effort} = data.run;
-  $("run").textContent = `Saved results from a real run: ${model}, ${effort} effort, through the ${method}, ${date}. No API key is needed to view them.`;
-  $("field").append(new Option("any field", "all"), ...data.fields.map(f => new Option(label(f), f)));
-  $("field").onchange = () => renderCases(data);
-  renderGate(data); renderScores(data); renderCases(data);
+  const {model, date, method, effort, runs} = data.run;
+  const size = s => data.examples.filter(e => e.split === s).length;
+  $("run").textContent = `Saved results from a real run: ${size("tuning")} tuning and ${size("heldout")} held-out cases, ${runs} runs each, ` +
+    `${model} at ${effort} effort, through the ${method}, ${date}. No API key is needed to view them.`;
+  $("split").onchange = () => renderCases(data);
+  renderGate(data); renderTables(data); renderCases(data);
   $("prompts").append(...Object.entries(data.versions).map(([name, v]) =>
     el("details", null, "", [el("summary", name), el("pre", v.prompt)])));
 }).catch(error => {

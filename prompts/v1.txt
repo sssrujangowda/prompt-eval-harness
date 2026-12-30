@@ -1,2 +1,3 @@
-Extract the company name, founded year, HQ city and product category from the company description.
-Reply with JSON using the keys company_name, founded_year, hq_city and category.
+Extract four fields from the company description.
+Reply with one JSON object using the keys company_name, founded_year, hq_city and category.
+category must be exactly one of: Fintech, Healthtech, Edtech, Logistics, Agritech, Cybersecurity, HR Software, Retail Tech, Energy, Travel, Food & Beverage, Developer Tools.

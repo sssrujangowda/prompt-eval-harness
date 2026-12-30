@@ -1,10 +1,16 @@
-from evals import gate, grade, parse
+import pytest
+
+from evals import FIELDS, check, count_made_up, gate, grade, parse, summarise, usage
 
 EXPECTED = {"company_name": "Acme", "founded_year": 2015, "hq_city": "Bengaluru", "category": "Fintech"}
 
 
-def scores(**overall):
-    return {version: {"overall": value} for version, value in overall.items()}
+def stats(overall=0.90, cost=2.0, **fields):
+    return {"overall": overall, "cost": cost, "fields": {f: fields.get(f, overall) for f in FIELDS}}
+
+
+def failed(new, old):
+    return [r["rule"] for r in check(new, old) if not r["passed"]]
 
 
 def test_city_is_lenient_but_other_fields_are_exact():
@@ -13,11 +19,20 @@ def test_city_is_lenient_but_other_fields_are_exact():
     assert marks == {"company_name": True, "founded_year": True, "hq_city": True, "category": False}
 
 
-def test_null_must_be_stated_not_missing():
-    expected = {**EXPECTED, "hq_city": None}
+@pytest.mark.parametrize("said, wanted", [("Gurgaon", "Gurugram"), ("Bombay", "Mumbai"), ("SF", "San Francisco"),
+                                          ("Malmö", "Malmo"), ("New York City", "New York")])
+def test_city_aliases(said, wanted):
+    assert grade({**EXPECTED, "hq_city": wanted}, {"hq_city": said})["hq_city"]
+
+
+def test_a_field_the_text_does_not_state():
+    expected = {**EXPECTED, "hq_city": None, "founded_year": None}
     assert grade(expected, {"hq_city": None})["hq_city"]
-    assert not grade(expected, {})["hq_city"]
-    assert not grade(expected, {"hq_city": "Unknown"})["hq_city"]
+    assert not grade(expected, {"hq_city": "Pune"})["hq_city"]
+    assert not grade(expected, {})["hq_city"]  # the key itself must be there
+    assert count_made_up(expected, {"hq_city": "Pune", "founded_year": 2015}) == 2
+    assert count_made_up(expected, {"hq_city": None}) == 0
+    assert count_made_up(EXPECTED, {"hq_city": "Pune"}) == 0  # wrong, but not made up
 
 
 def test_parse_handles_fences_and_rubbish():
@@ -26,19 +41,29 @@ def test_parse_handles_fences_and_rubbish():
     assert parse("{not json}") == {}
 
 
-def test_gate_needs_both_conditions():
-    # v2 improves but is under 85%; v3 clears both checks.
-    result = gate(scores(v1=0.60, v2=0.80, v3=0.90))
+def test_summary_gives_mean_and_spread():
+    right = {"marks": dict.fromkeys(FIELDS, True), "made_up": 0}
+    wrong = {"marks": dict.fromkeys(FIELDS, False), "made_up": 1}
+    result = summarise([[right, right], [right, wrong]])
+    assert (result["overall"], result["lowest"], result["highest"], result["made_up"]) == (0.75, 0.5, 1.0, 0.5)
+
+
+def test_cost_uses_list_prices_and_leaves_out_the_preamble():
+    reply = {"input_tokens": 1500, "output_tokens": 100, "seconds": 2}
+    assert usage([reply], preamble=500)["cost_per_1000"] == pytest.approx(6.0)  # 1000 x $4/M + 100 x $20/M
+
+
+def test_each_rule_blocks_on_its_own():
+    assert failed(stats(0.95), stats(0.90)) == []
+    assert failed(stats(0.90), stats(0.90)) == ["Beats the current version"]
+    assert failed(stats(0.84), stats(0.60)) == ["Scores at least 85%"]
+    assert failed(stats(0.95, hq_city=0.87), stats(0.90)) == ["No field drops more than 2 points"]
+    assert failed(stats(0.95, hq_city=0.88), stats(0.90)) == []
+    assert failed(stats(0.95, cost=5.01), stats(0.90)) == ["Costs at most $5.00 per 1,000 calls"]
+
+
+def test_a_blocked_version_does_not_become_current():
+    result = gate({"v1": stats(0.90), "v2": stats(0.95, cost=9), "v3": stats(0.93)})
     assert [d["passed"] for d in result["decisions"]] == [False, True]
+    assert result["decisions"][1]["compared_with"] == "v1"
     assert result["released"] == "v3"
-
-
-def test_gate_blocks_a_tie_and_compares_with_last_release():
-    result = gate(scores(v1=0.60, v2=0.90, v3=0.90))
-    assert [d["passed"] for d in result["decisions"]] == [True, False]
-    assert result["decisions"][1]["compared_with"] == "v2"
-    assert result["released"] == "v2"
-
-
-def test_exactly_85_passes():
-    assert gate(scores(v1=0.60, v2=0.85, v3=0.10))["released"] == "v2"
