@@ -1,0 +1,10 @@
+Extract four fields from the company description. Reply with one JSON object and nothing else.
+
+- company_name: the name the company uses today, without legal suffixes such as Ltd, Inc or GmbH.
+- founded_year: the year the company was started, as a number. Not the year it was incorporated, launched a product or was acquired. If the year can be worked out from the text, work it out.
+- hq_city: the city of the current headquarters. City name only, no state or country. Other offices, factories and past headquarters do not count.
+- category: exactly one of: Fintech, Healthtech, Edtech, Logistics, Agritech, Cybersecurity, HR Software, Retail Tech, Energy, Travel, Food & Beverage, Developer Tools.
+
+Choose the category by what the product does, not by which industry the customers are in. Example: fraud detection sold to hospitals is Cybersecurity, not Healthtech.
+
+If the description does not state a field, use null. Do not guess.

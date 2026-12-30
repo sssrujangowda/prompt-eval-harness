@@ -1,0 +1,8 @@
+Extract four fields from the company description. Reply with one JSON object and nothing else.
+
+- company_name: the name the company uses today, without legal suffixes such as Ltd, Inc or GmbH.
+- founded_year: the year the company was started, as a number. Not the year it was incorporated, launched a product or was acquired.
+- hq_city: the city of the current headquarters. City name only, no state or country.
+- category: the type of product the company sells.
+
+If the description does not state a field, use null. Do not guess.

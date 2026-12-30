@@ -1,0 +1,2 @@
+Extract the company name, founded year, HQ city and product category from the company description.
+Reply with JSON using the keys company_name, founded_year, hq_city and category.

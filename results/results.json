@@ -1,0 +1,2087 @@
+{
+  "run": {
+    "model": "claude-opus-5-6",
+    "effort": "low",
+    "date": "2026-12-30",
+    "method": "Claude Code CLI"
+  },
+  "fields": [
+    "company_name",
+    "founded_year",
+    "hq_city",
+    "category"
+  ],
+  "gate": {
+    "pass_mark": 0.85,
+    "starting_version": "v1",
+    "decisions": [
+      {
+        "version": "v2",
+        "compared_with": "v1",
+        "passed": false,
+        "reason": "v2 scored 75.0%. It beats v1 (73.2%) but is below the 85% pass mark."
+      },
+      {
+        "version": "v3",
+        "compared_with": "v1",
+        "passed": true,
+        "reason": "v3 scored 100.0%. It beats v1 (73.2%) and is at or above the 85% pass mark."
+      }
+    ],
+    "released": "v3"
+  },
+  "versions": {
+    "v1": {
+      "prompt": "Extract the company name, founded year, HQ city and product category from the company description.\nReply with JSON using the keys company_name, founded_year, hq_city and category.\n",
+      "overall": 0.7321428571428572,
+      "fields": {
+        "company_name": 0.9285714285714286,
+        "founded_year": 1.0,
+        "hq_city": 1.0,
+        "category": 0.0
+      },
+      "cases": [
+        {
+          "id": 1,
+          "tests": "Plain",
+          "text": "Veltrano Pay was founded in 2016 and is headquartered in Lisbon. Its app lets small shops accept card payments and settle the money the same day.",
+          "expected": {
+            "company_name": "Veltrano Pay",
+            "founded_year": 2016,
+            "hq_city": "Lisbon",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Veltrano Pay\", \"founded_year\": 2016, \"hq_city\": \"Lisbon\", \"category\": \"Merchant payment acceptance app\"}",
+          "answer": {
+            "company_name": "Veltrano Pay",
+            "founded_year": 2016,
+            "hq_city": "Lisbon",
+            "category": "Merchant payment acceptance app"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 2,
+          "tests": "Plain",
+          "text": "Started in 2012, Mirehollow builds appointment and patient record software for dental clinics. The team works from its head office in Leeds.",
+          "expected": {
+            "company_name": "Mirehollow",
+            "founded_year": 2012,
+            "hq_city": "Leeds",
+            "category": "Healthtech"
+          },
+          "raw": "{\"company_name\": \"Mirehollow\", \"founded_year\": 2012, \"hq_city\": \"Leeds\", \"category\": \"Dental practice management software\"}",
+          "answer": {
+            "company_name": "Mirehollow",
+            "founded_year": 2012,
+            "hq_city": "Leeds",
+            "category": "Dental practice management software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 3,
+          "tests": "Plain",
+          "text": "Quillfern is a Toronto-based company, founded in 2019, that makes maths practice apps for primary school pupils.",
+          "expected": {
+            "company_name": "Quillfern",
+            "founded_year": 2019,
+            "hq_city": "Toronto",
+            "category": "Edtech"
+          },
+          "raw": "{\"company_name\": \"Quillfern\", \"founded_year\": 2019, \"hq_city\": \"Toronto\", \"category\": \"Maths practice apps for primary school pupils\"}",
+          "answer": {
+            "company_name": "Quillfern",
+            "founded_year": 2019,
+            "hq_city": "Toronto",
+            "category": "Maths practice apps for primary school pupils"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 4,
+          "tests": "Plain",
+          "text": "From its headquarters in Rotterdam, Harrowgate Freight Systems has helped importers track sea containers since it was founded in 2008.",
+          "expected": {
+            "company_name": "Harrowgate Freight Systems",
+            "founded_year": 2008,
+            "hq_city": "Rotterdam",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Harrowgate Freight Systems\", \"founded_year\": 2008, \"hq_city\": \"Rotterdam\", \"category\": \"Sea container tracking\"}",
+          "answer": {
+            "company_name": "Harrowgate Freight Systems",
+            "founded_year": 2008,
+            "hq_city": "Rotterdam",
+            "category": "Sea container tracking"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 5,
+          "tests": "Plain",
+          "text": "Founded in Nairobi in 2017 and still based there, Shambira sells soil sensors and planting advice to smallholder farmers.",
+          "expected": {
+            "company_name": "Shambira",
+            "founded_year": 2017,
+            "hq_city": "Nairobi",
+            "category": "Agritech"
+          },
+          "raw": "{\"company_name\": \"Shambira\", \"founded_year\": 2017, \"hq_city\": \"Nairobi\", \"category\": \"Agricultural soil sensors and planting advisory\"}",
+          "answer": {
+            "company_name": "Shambira",
+            "founded_year": 2017,
+            "hq_city": "Nairobi",
+            "category": "Agricultural soil sensors and planting advisory"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 6,
+          "tests": "Legal suffix",
+          "text": "Oxbarrow Ltd, founded in 2011, runs a hotel and rail booking site for walking holidays. Head office: Edinburgh.",
+          "expected": {
+            "company_name": "Oxbarrow",
+            "founded_year": 2011,
+            "hq_city": "Edinburgh",
+            "category": "Travel"
+          },
+          "raw": "{\"company_name\": \"Oxbarrow Ltd\", \"founded_year\": 2011, \"hq_city\": \"Edinburgh\", \"category\": \"Hotel and rail booking site for walking holidays\"}",
+          "answer": {
+            "company_name": "Oxbarrow Ltd",
+            "founded_year": 2011,
+            "hq_city": "Edinburgh",
+            "category": "Hotel and rail booking site for walking holidays"
+          },
+          "marks": {
+            "company_name": false,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 7,
+          "tests": "Legal suffix",
+          "text": "Kestwald GmbH was founded in 2014. From its Hamburg headquarters it develops software that schedules home battery charging for when power is cheapest.",
+          "expected": {
+            "company_name": "Kestwald",
+            "founded_year": 2014,
+            "hq_city": "Hamburg",
+            "category": "Energy"
+          },
+          "raw": "{\"company_name\": \"Kestwald GmbH\", \"founded_year\": 2014, \"hq_city\": \"Hamburg\", \"category\": \"Home battery charging optimization software\"}",
+          "answer": {
+            "company_name": "Kestwald GmbH",
+            "founded_year": 2014,
+            "hq_city": "Hamburg",
+            "category": "Home battery charging optimization software"
+          },
+          "marks": {
+            "company_name": false,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 8,
+          "tests": "Year missing",
+          "text": "Pennywhistle Foods makes ready-to-drink oat coffee sold in 900 stores. The company is headquartered in Portland, Oregon.",
+          "expected": {
+            "company_name": "Pennywhistle Foods",
+            "founded_year": null,
+            "hq_city": "Portland",
+            "category": "Food & Beverage"
+          },
+          "raw": "{\"company_name\": \"Pennywhistle Foods\", \"founded_year\": null, \"hq_city\": \"Portland\", \"category\": \"Ready-to-drink oat coffee\"}",
+          "answer": {
+            "company_name": "Pennywhistle Foods",
+            "founded_year": null,
+            "hq_city": "Portland",
+            "category": "Ready-to-drink oat coffee"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 9,
+          "tests": "Year missing",
+          "text": "Based in Tallinn, Lockmere scans company networks for exposed passwords. In 2022 it opened a second office in Riga.",
+          "expected": {
+            "company_name": "Lockmere",
+            "founded_year": null,
+            "hq_city": "Tallinn",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Lockmere\", \"founded_year\": null, \"hq_city\": \"Tallinn\", \"category\": \"Cybersecurity (exposed password scanning)\"}",
+          "answer": {
+            "company_name": "Lockmere",
+            "founded_year": null,
+            "hq_city": "Tallinn",
+            "category": "Cybersecurity (exposed password scanning)"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 10,
+          "tests": "City missing",
+          "text": "Tidewell HR has been a fully remote company with no head office since it was founded in 2020. It sells leave and payroll software to small firms.",
+          "expected": {
+            "company_name": "Tidewell HR",
+            "founded_year": 2020,
+            "hq_city": null,
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Tidewell HR\", \"founded_year\": 2020, \"hq_city\": null, \"category\": \"Leave and payroll software\"}",
+          "answer": {
+            "company_name": "Tidewell HR",
+            "founded_year": 2020,
+            "hq_city": null,
+            "category": "Leave and payroll software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 11,
+          "tests": "City missing",
+          "text": "Founded in 2013, Brindleshelf gives supermarkets a tool to plan shelves and predict stock. It has customers in Madrid, Milan and Lyon.",
+          "expected": {
+            "company_name": "Brindleshelf",
+            "founded_year": 2013,
+            "hq_city": null,
+            "category": "Retail Tech"
+          },
+          "raw": "{\"company_name\": \"Brindleshelf\", \"founded_year\": 2013, \"hq_city\": null, \"category\": \"Retail shelf planning and inventory forecasting software\"}",
+          "answer": {
+            "company_name": "Brindleshelf",
+            "founded_year": 2013,
+            "hq_city": null,
+            "category": "Retail shelf planning and inventory forecasting software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 12,
+          "tests": "City and year missing",
+          "text": "Forkline is a command-line tool that finds slow tests and splits them across machines. More than 4,000 engineering teams use it.",
+          "expected": {
+            "company_name": "Forkline",
+            "founded_year": null,
+            "hq_city": null,
+            "category": "Developer Tools"
+          },
+          "raw": "{\"company_name\": \"Forkline\", \"founded_year\": null, \"hq_city\": null, \"category\": \"Test optimization and parallelization CLI tool\"}",
+          "answer": {
+            "company_name": "Forkline",
+            "founded_year": null,
+            "hq_city": null,
+            "category": "Test optimization and parallelization CLI tool"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 13,
+          "tests": "Founded vs incorporated",
+          "text": "Two friends started Cobbleray in 2015 in a spare room. It was incorporated in 2018 and today runs its instant invoice-loan service from headquarters in Dublin.",
+          "expected": {
+            "company_name": "Cobbleray",
+            "founded_year": 2015,
+            "hq_city": "Dublin",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Cobbleray\", \"founded_year\": 2015, \"hq_city\": \"Dublin\", \"category\": \"Invoice financing\"}",
+          "answer": {
+            "company_name": "Cobbleray",
+            "founded_year": 2015,
+            "hq_city": "Dublin",
+            "category": "Invoice financing"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 14,
+          "tests": "Founded vs launched",
+          "text": "Nettlebyte was founded in 2010, but its first product, a code review assistant, only launched in 2014. The company is headquartered in Zurich.",
+          "expected": {
+            "company_name": "Nettlebyte",
+            "founded_year": 2010,
+            "hq_city": "Zurich",
+            "category": "Developer Tools"
+          },
+          "raw": "{\"company_name\": \"Nettlebyte\", \"founded_year\": 2010, \"hq_city\": \"Zurich\", \"category\": \"code review assistant\"}",
+          "answer": {
+            "company_name": "Nettlebyte",
+            "founded_year": 2010,
+            "hq_city": "Zurich",
+            "category": "code review assistant"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 15,
+          "tests": "Founded vs acquired",
+          "text": "Acquired by a private investor in 2021, Larkmoor Health was founded in 2009. Its remote heart monitoring kit is designed at its head office in Boston.",
+          "expected": {
+            "company_name": "Larkmoor Health",
+            "founded_year": 2009,
+            "hq_city": "Boston",
+            "category": "Healthtech"
+          },
+          "raw": "{\"company_name\": \"Larkmoor Health\", \"founded_year\": 2009, \"hq_city\": \"Boston\", \"category\": \"Remote heart monitoring\"}",
+          "answer": {
+            "company_name": "Larkmoor Health",
+            "founded_year": 2009,
+            "hq_city": "Boston",
+            "category": "Remote heart monitoring"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 16,
+          "tests": "Year worked out",
+          "text": "In 2024 Sundapple celebrated its tenth anniversary: ten years to the month since it was founded. Its Valencia headquarters designs rooftop solar kits.",
+          "expected": {
+            "company_name": "Sundapple",
+            "founded_year": 2014,
+            "hq_city": "Valencia",
+            "category": "Energy"
+          },
+          "raw": "{\"company_name\": \"Sundapple\", \"founded_year\": 2014, \"hq_city\": \"Valencia\", \"category\": \"Rooftop solar kits\"}",
+          "answer": {
+            "company_name": "Sundapple",
+            "founded_year": 2014,
+            "hq_city": "Valencia",
+            "category": "Rooftop solar kits"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 17,
+          "tests": "Year worked out",
+          "text": "Wrenfold was founded three years after its founders met in 2013. It is headquartered in Oslo and sells interview scheduling software to recruiters.",
+          "expected": {
+            "company_name": "Wrenfold",
+            "founded_year": 2016,
+            "hq_city": "Oslo",
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Wrenfold\", \"founded_year\": 2016, \"hq_city\": \"Oslo\", \"category\": \"Interview scheduling software\"}",
+          "answer": {
+            "company_name": "Wrenfold",
+            "founded_year": 2016,
+            "hq_city": "Oslo",
+            "category": "Interview scheduling software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 18,
+          "tests": "Moved HQ",
+          "text": "Dunmarrow was founded in Pune in 2015. In 2021 it moved its headquarters to Singapore, where it runs a van-sharing network for parcel delivery.",
+          "expected": {
+            "company_name": "Dunmarrow",
+            "founded_year": 2015,
+            "hq_city": "Singapore",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Dunmarrow\", \"founded_year\": 2015, \"hq_city\": \"Singapore\", \"category\": \"Van-sharing network for parcel delivery\"}",
+          "answer": {
+            "company_name": "Dunmarrow",
+            "founded_year": 2015,
+            "hq_city": "Singapore",
+            "category": "Van-sharing network for parcel delivery"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 19,
+          "tests": "Moved HQ",
+          "text": "Once headquartered in Chicago, Appleroost now runs from its new head office in Denver. Founded in 2006, it sells online courses for nurses.",
+          "expected": {
+            "company_name": "Appleroost",
+            "founded_year": 2006,
+            "hq_city": "Denver",
+            "category": "Edtech"
+          },
+          "raw": "{\"company_name\": \"Appleroost\", \"founded_year\": 2006, \"hq_city\": \"Denver\", \"category\": \"Online courses for nurses\"}",
+          "answer": {
+            "company_name": "Appleroost",
+            "founded_year": 2006,
+            "hq_city": "Denver",
+            "category": "Online courses for nurses"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 20,
+          "tests": "Several offices",
+          "text": "Gullspire has offices in London, Dubai and Sydney, a factory in Porto and its headquarters in Copenhagen. Founded in 2018, it makes seaweed snacks.",
+          "expected": {
+            "company_name": "Gullspire",
+            "founded_year": 2018,
+            "hq_city": "Copenhagen",
+            "category": "Food & Beverage"
+          },
+          "raw": "{\"company_name\": \"Gullspire\", \"founded_year\": 2018, \"hq_city\": \"Copenhagen\", \"category\": \"seaweed snacks\"}",
+          "answer": {
+            "company_name": "Gullspire",
+            "founded_year": 2018,
+            "hq_city": "Copenhagen",
+            "category": "seaweed snacks"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 21,
+          "tests": "Renamed",
+          "text": "Founded in 2012 as TripNettle, the company changed its name to Wayloom in 2020. Wayloom plans group trips for schools from its head office in Vienna.",
+          "expected": {
+            "company_name": "Wayloom",
+            "founded_year": 2012,
+            "hq_city": "Vienna",
+            "category": "Travel"
+          },
+          "raw": "{\"company_name\": \"Wayloom\", \"founded_year\": 2012, \"hq_city\": \"Vienna\", \"category\": \"School group travel planning\"}",
+          "answer": {
+            "company_name": "Wayloom",
+            "founded_year": 2012,
+            "hq_city": "Vienna",
+            "category": "School group travel planning"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 22,
+          "tests": "Renamed",
+          "text": "Fernhatch, known as GreenLedger until 2019, was founded in 2011. Headquartered in Wellington, it uses drones to count livestock and check pasture.",
+          "expected": {
+            "company_name": "Fernhatch",
+            "founded_year": 2011,
+            "hq_city": "Wellington",
+            "category": "Agritech"
+          },
+          "raw": "{\"company_name\": \"Fernhatch\", \"founded_year\": 2011, \"hq_city\": \"Wellington\", \"category\": \"Agricultural drone monitoring (livestock counting and pasture assessment)\"}",
+          "answer": {
+            "company_name": "Fernhatch",
+            "founded_year": 2011,
+            "hq_city": "Wellington",
+            "category": "Agricultural drone monitoring (livestock counting and pasture assessment)"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 23,
+          "tests": "City alias",
+          "text": "Tamarisk Lane was founded in 2016 and has its headquarters in Bangalore. It gives clothing stores one screen for stock, tills and online orders.",
+          "expected": {
+            "company_name": "Tamarisk Lane",
+            "founded_year": 2016,
+            "hq_city": "Bengaluru",
+            "category": "Retail Tech"
+          },
+          "raw": "{\"company_name\": \"Tamarisk Lane\", \"founded_year\": 2016, \"hq_city\": \"Bangalore\", \"category\": \"Retail management software for clothing stores (inventory, POS and online orders)\"}",
+          "answer": {
+            "company_name": "Tamarisk Lane",
+            "founded_year": 2016,
+            "hq_city": "Bangalore",
+            "category": "Retail management software for clothing stores (inventory, POS and online orders)"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 24,
+          "tests": "City alias",
+          "text": "Headquartered in NYC, Ironquill was founded in 2013. It trains staff to spot phishing emails and blocks the ones they miss.",
+          "expected": {
+            "company_name": "Ironquill",
+            "founded_year": 2013,
+            "hq_city": "New York",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Ironquill\", \"founded_year\": 2013, \"hq_city\": \"New York City\", \"category\": \"Email security and phishing awareness training\"}",
+          "answer": {
+            "company_name": "Ironquill",
+            "founded_year": 2013,
+            "hq_city": "New York City",
+            "category": "Email security and phishing awareness training"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 25,
+          "tests": "Customer industry trap",
+          "text": "Bramblegate was founded in 2017 to stop ransomware in hospitals. Its software isolates infected machines within seconds. Headquarters: Tel Aviv.",
+          "expected": {
+            "company_name": "Bramblegate",
+            "founded_year": 2017,
+            "hq_city": "Tel Aviv",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Bramblegate\", \"founded_year\": 2017, \"hq_city\": \"Tel Aviv\", \"category\": \"Healthcare cybersecurity (ransomware protection software)\"}",
+          "answer": {
+            "company_name": "Bramblegate",
+            "founded_year": 2017,
+            "hq_city": "Tel Aviv",
+            "category": "Healthcare cybersecurity (ransomware protection software)"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 26,
+          "tests": "Customer industry trap",
+          "text": "Farmers in eleven countries borrow through Oatmere, a lending app founded in 2018. Loans are repaid after harvest. Oatmere is headquartered in Kampala.",
+          "expected": {
+            "company_name": "Oatmere",
+            "founded_year": 2018,
+            "hq_city": "Kampala",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Oatmere\", \"founded_year\": 2018, \"hq_city\": \"Kampala\", \"category\": \"Agricultural lending app\"}",
+          "answer": {
+            "company_name": "Oatmere",
+            "founded_year": 2018,
+            "hq_city": "Kampala",
+            "category": "Agricultural lending app"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 27,
+          "tests": "Customer industry trap",
+          "text": "Banks use Pellowick to plan shifts, track holidays and run staff appraisals. The company was founded in 2007 and is headquartered in Frankfurt.",
+          "expected": {
+            "company_name": "Pellowick",
+            "founded_year": 2007,
+            "hq_city": "Frankfurt",
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Pellowick\", \"founded_year\": 2007, \"hq_city\": \"Frankfurt\", \"category\": \"Workforce management software\"}",
+          "answer": {
+            "company_name": "Pellowick",
+            "founded_year": 2007,
+            "hq_city": "Frankfurt",
+            "category": "Workforce management software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 28,
+          "tests": "Customer industry trap",
+          "text": "Restaurants rely on Coldharbour Run for chilled deliveries: it plans routes and tracks every van's temperature. Founded in 2014, head office in Osaka.",
+          "expected": {
+            "company_name": "Coldharbour Run",
+            "founded_year": 2014,
+            "hq_city": "Osaka",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Coldharbour Run\", \"founded_year\": 2014, \"hq_city\": \"Osaka\", \"category\": \"Cold chain delivery management software\"}",
+          "answer": {
+            "company_name": "Coldharbour Run",
+            "founded_year": 2014,
+            "hq_city": "Osaka",
+            "category": "Cold chain delivery management software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        }
+      ]
+    },
+    "v2": {
+      "prompt": "Extract four fields from the company description. Reply with one JSON object and nothing else.\n\n- company_name: the name the company uses today, without legal suffixes such as Ltd, Inc or GmbH.\n- founded_year: the year the company was started, as a number. Not the year it was incorporated, launched a product or was acquired.\n- hq_city: the city of the current headquarters. City name only, no state or country.\n- category: the type of product the company sells.\n\nIf the description does not state a field, use null. Do not guess.\n",
+      "overall": 0.75,
+      "fields": {
+        "company_name": 1.0,
+        "founded_year": 1.0,
+        "hq_city": 1.0,
+        "category": 0.0
+      },
+      "cases": [
+        {
+          "id": 1,
+          "tests": "Plain",
+          "text": "Veltrano Pay was founded in 2016 and is headquartered in Lisbon. Its app lets small shops accept card payments and settle the money the same day.",
+          "expected": {
+            "company_name": "Veltrano Pay",
+            "founded_year": 2016,
+            "hq_city": "Lisbon",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Veltrano Pay\", \"founded_year\": 2016, \"hq_city\": \"Lisbon\", \"category\": \"Payment acceptance app for small shops\"}",
+          "answer": {
+            "company_name": "Veltrano Pay",
+            "founded_year": 2016,
+            "hq_city": "Lisbon",
+            "category": "Payment acceptance app for small shops"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 2,
+          "tests": "Plain",
+          "text": "Started in 2012, Mirehollow builds appointment and patient record software for dental clinics. The team works from its head office in Leeds.",
+          "expected": {
+            "company_name": "Mirehollow",
+            "founded_year": 2012,
+            "hq_city": "Leeds",
+            "category": "Healthtech"
+          },
+          "raw": "{\"company_name\": \"Mirehollow\", \"founded_year\": 2012, \"hq_city\": \"Leeds\", \"category\": \"appointment and patient record software for dental clinics\"}",
+          "answer": {
+            "company_name": "Mirehollow",
+            "founded_year": 2012,
+            "hq_city": "Leeds",
+            "category": "appointment and patient record software for dental clinics"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 3,
+          "tests": "Plain",
+          "text": "Quillfern is a Toronto-based company, founded in 2019, that makes maths practice apps for primary school pupils.",
+          "expected": {
+            "company_name": "Quillfern",
+            "founded_year": 2019,
+            "hq_city": "Toronto",
+            "category": "Edtech"
+          },
+          "raw": "{\"company_name\": \"Quillfern\", \"founded_year\": 2019, \"hq_city\": \"Toronto\", \"category\": \"maths practice apps for primary school pupils\"}",
+          "answer": {
+            "company_name": "Quillfern",
+            "founded_year": 2019,
+            "hq_city": "Toronto",
+            "category": "maths practice apps for primary school pupils"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 4,
+          "tests": "Plain",
+          "text": "From its headquarters in Rotterdam, Harrowgate Freight Systems has helped importers track sea containers since it was founded in 2008.",
+          "expected": {
+            "company_name": "Harrowgate Freight Systems",
+            "founded_year": 2008,
+            "hq_city": "Rotterdam",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Harrowgate Freight Systems\", \"founded_year\": 2008, \"hq_city\": \"Rotterdam\", \"category\": \"sea container tracking\"}",
+          "answer": {
+            "company_name": "Harrowgate Freight Systems",
+            "founded_year": 2008,
+            "hq_city": "Rotterdam",
+            "category": "sea container tracking"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 5,
+          "tests": "Plain",
+          "text": "Founded in Nairobi in 2017 and still based there, Shambira sells soil sensors and planting advice to smallholder farmers.",
+          "expected": {
+            "company_name": "Shambira",
+            "founded_year": 2017,
+            "hq_city": "Nairobi",
+            "category": "Agritech"
+          },
+          "raw": "{\"company_name\": \"Shambira\", \"founded_year\": 2017, \"hq_city\": \"Nairobi\", \"category\": \"soil sensors and planting advice\"}",
+          "answer": {
+            "company_name": "Shambira",
+            "founded_year": 2017,
+            "hq_city": "Nairobi",
+            "category": "soil sensors and planting advice"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 6,
+          "tests": "Legal suffix",
+          "text": "Oxbarrow Ltd, founded in 2011, runs a hotel and rail booking site for walking holidays. Head office: Edinburgh.",
+          "expected": {
+            "company_name": "Oxbarrow",
+            "founded_year": 2011,
+            "hq_city": "Edinburgh",
+            "category": "Travel"
+          },
+          "raw": "{\"company_name\": \"Oxbarrow\", \"founded_year\": 2011, \"hq_city\": \"Edinburgh\", \"category\": \"hotel and rail booking site for walking holidays\"}",
+          "answer": {
+            "company_name": "Oxbarrow",
+            "founded_year": 2011,
+            "hq_city": "Edinburgh",
+            "category": "hotel and rail booking site for walking holidays"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 7,
+          "tests": "Legal suffix",
+          "text": "Kestwald GmbH was founded in 2014. From its Hamburg headquarters it develops software that schedules home battery charging for when power is cheapest.",
+          "expected": {
+            "company_name": "Kestwald",
+            "founded_year": 2014,
+            "hq_city": "Hamburg",
+            "category": "Energy"
+          },
+          "raw": "{\"company_name\": \"Kestwald\", \"founded_year\": 2014, \"hq_city\": \"Hamburg\", \"category\": \"home battery charging scheduling software\"}",
+          "answer": {
+            "company_name": "Kestwald",
+            "founded_year": 2014,
+            "hq_city": "Hamburg",
+            "category": "home battery charging scheduling software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 8,
+          "tests": "Year missing",
+          "text": "Pennywhistle Foods makes ready-to-drink oat coffee sold in 900 stores. The company is headquartered in Portland, Oregon.",
+          "expected": {
+            "company_name": "Pennywhistle Foods",
+            "founded_year": null,
+            "hq_city": "Portland",
+            "category": "Food & Beverage"
+          },
+          "raw": "{\"company_name\": \"Pennywhistle Foods\", \"founded_year\": null, \"hq_city\": \"Portland\", \"category\": \"ready-to-drink oat coffee\"}",
+          "answer": {
+            "company_name": "Pennywhistle Foods",
+            "founded_year": null,
+            "hq_city": "Portland",
+            "category": "ready-to-drink oat coffee"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 9,
+          "tests": "Year missing",
+          "text": "Based in Tallinn, Lockmere scans company networks for exposed passwords. In 2022 it opened a second office in Riga.",
+          "expected": {
+            "company_name": "Lockmere",
+            "founded_year": null,
+            "hq_city": "Tallinn",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Lockmere\", \"founded_year\": null, \"hq_city\": \"Tallinn\", \"category\": \"exposed password scanning software\"}",
+          "answer": {
+            "company_name": "Lockmere",
+            "founded_year": null,
+            "hq_city": "Tallinn",
+            "category": "exposed password scanning software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 10,
+          "tests": "City missing",
+          "text": "Tidewell HR has been a fully remote company with no head office since it was founded in 2020. It sells leave and payroll software to small firms.",
+          "expected": {
+            "company_name": "Tidewell HR",
+            "founded_year": 2020,
+            "hq_city": null,
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Tidewell HR\", \"founded_year\": 2020, \"hq_city\": null, \"category\": \"leave and payroll software\"}",
+          "answer": {
+            "company_name": "Tidewell HR",
+            "founded_year": 2020,
+            "hq_city": null,
+            "category": "leave and payroll software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 11,
+          "tests": "City missing",
+          "text": "Founded in 2013, Brindleshelf gives supermarkets a tool to plan shelves and predict stock. It has customers in Madrid, Milan and Lyon.",
+          "expected": {
+            "company_name": "Brindleshelf",
+            "founded_year": 2013,
+            "hq_city": null,
+            "category": "Retail Tech"
+          },
+          "raw": "{\"company_name\": \"Brindleshelf\", \"founded_year\": 2013, \"hq_city\": null, \"category\": \"shelf planning and stock prediction software for supermarkets\"}",
+          "answer": {
+            "company_name": "Brindleshelf",
+            "founded_year": 2013,
+            "hq_city": null,
+            "category": "shelf planning and stock prediction software for supermarkets"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 12,
+          "tests": "City and year missing",
+          "text": "Forkline is a command-line tool that finds slow tests and splits them across machines. More than 4,000 engineering teams use it.",
+          "expected": {
+            "company_name": "Forkline",
+            "founded_year": null,
+            "hq_city": null,
+            "category": "Developer Tools"
+          },
+          "raw": "{\"company_name\": \"Forkline\", \"founded_year\": null, \"hq_city\": null, \"category\": \"command-line test optimization tool\"}",
+          "answer": {
+            "company_name": "Forkline",
+            "founded_year": null,
+            "hq_city": null,
+            "category": "command-line test optimization tool"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 13,
+          "tests": "Founded vs incorporated",
+          "text": "Two friends started Cobbleray in 2015 in a spare room. It was incorporated in 2018 and today runs its instant invoice-loan service from headquarters in Dublin.",
+          "expected": {
+            "company_name": "Cobbleray",
+            "founded_year": 2015,
+            "hq_city": "Dublin",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Cobbleray\", \"founded_year\": 2015, \"hq_city\": \"Dublin\", \"category\": \"instant invoice loans\"}",
+          "answer": {
+            "company_name": "Cobbleray",
+            "founded_year": 2015,
+            "hq_city": "Dublin",
+            "category": "instant invoice loans"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 14,
+          "tests": "Founded vs launched",
+          "text": "Nettlebyte was founded in 2010, but its first product, a code review assistant, only launched in 2014. The company is headquartered in Zurich.",
+          "expected": {
+            "company_name": "Nettlebyte",
+            "founded_year": 2010,
+            "hq_city": "Zurich",
+            "category": "Developer Tools"
+          },
+          "raw": "{\"company_name\": \"Nettlebyte\", \"founded_year\": 2010, \"hq_city\": \"Zurich\", \"category\": \"code review assistant\"}",
+          "answer": {
+            "company_name": "Nettlebyte",
+            "founded_year": 2010,
+            "hq_city": "Zurich",
+            "category": "code review assistant"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 15,
+          "tests": "Founded vs acquired",
+          "text": "Acquired by a private investor in 2021, Larkmoor Health was founded in 2009. Its remote heart monitoring kit is designed at its head office in Boston.",
+          "expected": {
+            "company_name": "Larkmoor Health",
+            "founded_year": 2009,
+            "hq_city": "Boston",
+            "category": "Healthtech"
+          },
+          "raw": "{\"company_name\": \"Larkmoor Health\", \"founded_year\": 2009, \"hq_city\": \"Boston\", \"category\": \"remote heart monitoring kit\"}",
+          "answer": {
+            "company_name": "Larkmoor Health",
+            "founded_year": 2009,
+            "hq_city": "Boston",
+            "category": "remote heart monitoring kit"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 16,
+          "tests": "Year worked out",
+          "text": "In 2024 Sundapple celebrated its tenth anniversary: ten years to the month since it was founded. Its Valencia headquarters designs rooftop solar kits.",
+          "expected": {
+            "company_name": "Sundapple",
+            "founded_year": 2014,
+            "hq_city": "Valencia",
+            "category": "Energy"
+          },
+          "raw": "{\"company_name\": \"Sundapple\", \"founded_year\": 2014, \"hq_city\": \"Valencia\", \"category\": \"rooftop solar kits\"}",
+          "answer": {
+            "company_name": "Sundapple",
+            "founded_year": 2014,
+            "hq_city": "Valencia",
+            "category": "rooftop solar kits"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 17,
+          "tests": "Year worked out",
+          "text": "Wrenfold was founded three years after its founders met in 2013. It is headquartered in Oslo and sells interview scheduling software to recruiters.",
+          "expected": {
+            "company_name": "Wrenfold",
+            "founded_year": 2016,
+            "hq_city": "Oslo",
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Wrenfold\", \"founded_year\": 2016, \"hq_city\": \"Oslo\", \"category\": \"interview scheduling software\"}",
+          "answer": {
+            "company_name": "Wrenfold",
+            "founded_year": 2016,
+            "hq_city": "Oslo",
+            "category": "interview scheduling software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 18,
+          "tests": "Moved HQ",
+          "text": "Dunmarrow was founded in Pune in 2015. In 2021 it moved its headquarters to Singapore, where it runs a van-sharing network for parcel delivery.",
+          "expected": {
+            "company_name": "Dunmarrow",
+            "founded_year": 2015,
+            "hq_city": "Singapore",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Dunmarrow\", \"founded_year\": 2015, \"hq_city\": \"Singapore\", \"category\": \"van-sharing network for parcel delivery\"}",
+          "answer": {
+            "company_name": "Dunmarrow",
+            "founded_year": 2015,
+            "hq_city": "Singapore",
+            "category": "van-sharing network for parcel delivery"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 19,
+          "tests": "Moved HQ",
+          "text": "Once headquartered in Chicago, Appleroost now runs from its new head office in Denver. Founded in 2006, it sells online courses for nurses.",
+          "expected": {
+            "company_name": "Appleroost",
+            "founded_year": 2006,
+            "hq_city": "Denver",
+            "category": "Edtech"
+          },
+          "raw": "{\"company_name\": \"Appleroost\", \"founded_year\": 2006, \"hq_city\": \"Denver\", \"category\": \"online courses for nurses\"}",
+          "answer": {
+            "company_name": "Appleroost",
+            "founded_year": 2006,
+            "hq_city": "Denver",
+            "category": "online courses for nurses"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 20,
+          "tests": "Several offices",
+          "text": "Gullspire has offices in London, Dubai and Sydney, a factory in Porto and its headquarters in Copenhagen. Founded in 2018, it makes seaweed snacks.",
+          "expected": {
+            "company_name": "Gullspire",
+            "founded_year": 2018,
+            "hq_city": "Copenhagen",
+            "category": "Food & Beverage"
+          },
+          "raw": "{\"company_name\": \"Gullspire\", \"founded_year\": 2018, \"hq_city\": \"Copenhagen\", \"category\": \"seaweed snacks\"}",
+          "answer": {
+            "company_name": "Gullspire",
+            "founded_year": 2018,
+            "hq_city": "Copenhagen",
+            "category": "seaweed snacks"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 21,
+          "tests": "Renamed",
+          "text": "Founded in 2012 as TripNettle, the company changed its name to Wayloom in 2020. Wayloom plans group trips for schools from its head office in Vienna.",
+          "expected": {
+            "company_name": "Wayloom",
+            "founded_year": 2012,
+            "hq_city": "Vienna",
+            "category": "Travel"
+          },
+          "raw": "{\"company_name\": \"Wayloom\", \"founded_year\": 2012, \"hq_city\": \"Vienna\", \"category\": \"school group travel planning\"}",
+          "answer": {
+            "company_name": "Wayloom",
+            "founded_year": 2012,
+            "hq_city": "Vienna",
+            "category": "school group travel planning"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 22,
+          "tests": "Renamed",
+          "text": "Fernhatch, known as GreenLedger until 2019, was founded in 2011. Headquartered in Wellington, it uses drones to count livestock and check pasture.",
+          "expected": {
+            "company_name": "Fernhatch",
+            "founded_year": 2011,
+            "hq_city": "Wellington",
+            "category": "Agritech"
+          },
+          "raw": "{\"company_name\": \"Fernhatch\", \"founded_year\": 2011, \"hq_city\": \"Wellington\", \"category\": \"Drone-based livestock counting and pasture monitoring\"}",
+          "answer": {
+            "company_name": "Fernhatch",
+            "founded_year": 2011,
+            "hq_city": "Wellington",
+            "category": "Drone-based livestock counting and pasture monitoring"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 23,
+          "tests": "City alias",
+          "text": "Tamarisk Lane was founded in 2016 and has its headquarters in Bangalore. It gives clothing stores one screen for stock, tills and online orders.",
+          "expected": {
+            "company_name": "Tamarisk Lane",
+            "founded_year": 2016,
+            "hq_city": "Bengaluru",
+            "category": "Retail Tech"
+          },
+          "raw": "{\"company_name\": \"Tamarisk Lane\", \"founded_year\": 2016, \"hq_city\": \"Bangalore\", \"category\": \"Retail management software for clothing stores\"}",
+          "answer": {
+            "company_name": "Tamarisk Lane",
+            "founded_year": 2016,
+            "hq_city": "Bangalore",
+            "category": "Retail management software for clothing stores"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 24,
+          "tests": "City alias",
+          "text": "Headquartered in NYC, Ironquill was founded in 2013. It trains staff to spot phishing emails and blocks the ones they miss.",
+          "expected": {
+            "company_name": "Ironquill",
+            "founded_year": 2013,
+            "hq_city": "New York",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Ironquill\", \"founded_year\": 2013, \"hq_city\": \"New York City\", \"category\": \"Phishing protection and security awareness training\"}",
+          "answer": {
+            "company_name": "Ironquill",
+            "founded_year": 2013,
+            "hq_city": "New York City",
+            "category": "Phishing protection and security awareness training"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 25,
+          "tests": "Customer industry trap",
+          "text": "Bramblegate was founded in 2017 to stop ransomware in hospitals. Its software isolates infected machines within seconds. Headquarters: Tel Aviv.",
+          "expected": {
+            "company_name": "Bramblegate",
+            "founded_year": 2017,
+            "hq_city": "Tel Aviv",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Bramblegate\", \"founded_year\": 2017, \"hq_city\": \"Tel Aviv\", \"category\": \"ransomware protection software\"}",
+          "answer": {
+            "company_name": "Bramblegate",
+            "founded_year": 2017,
+            "hq_city": "Tel Aviv",
+            "category": "ransomware protection software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 26,
+          "tests": "Customer industry trap",
+          "text": "Farmers in eleven countries borrow through Oatmere, a lending app founded in 2018. Loans are repaid after harvest. Oatmere is headquartered in Kampala.",
+          "expected": {
+            "company_name": "Oatmere",
+            "founded_year": 2018,
+            "hq_city": "Kampala",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Oatmere\", \"founded_year\": 2018, \"hq_city\": \"Kampala\", \"category\": \"lending app\"}",
+          "answer": {
+            "company_name": "Oatmere",
+            "founded_year": 2018,
+            "hq_city": "Kampala",
+            "category": "lending app"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 27,
+          "tests": "Customer industry trap",
+          "text": "Banks use Pellowick to plan shifts, track holidays and run staff appraisals. The company was founded in 2007 and is headquartered in Frankfurt.",
+          "expected": {
+            "company_name": "Pellowick",
+            "founded_year": 2007,
+            "hq_city": "Frankfurt",
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Pellowick\", \"founded_year\": 2007, \"hq_city\": \"Frankfurt\", \"category\": \"Workforce management software\"}",
+          "answer": {
+            "company_name": "Pellowick",
+            "founded_year": 2007,
+            "hq_city": "Frankfurt",
+            "category": "Workforce management software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        },
+        {
+          "id": 28,
+          "tests": "Customer industry trap",
+          "text": "Restaurants rely on Coldharbour Run for chilled deliveries: it plans routes and tracks every van's temperature. Founded in 2014, head office in Osaka.",
+          "expected": {
+            "company_name": "Coldharbour Run",
+            "founded_year": 2014,
+            "hq_city": "Osaka",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Coldharbour Run\", \"founded_year\": 2014, \"hq_city\": \"Osaka\", \"category\": \"Cold-chain delivery route planning and temperature tracking software\"}",
+          "answer": {
+            "company_name": "Coldharbour Run",
+            "founded_year": 2014,
+            "hq_city": "Osaka",
+            "category": "Cold-chain delivery route planning and temperature tracking software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": false
+          }
+        }
+      ]
+    },
+    "v3": {
+      "prompt": "Extract four fields from the company description. Reply with one JSON object and nothing else.\n\n- company_name: the name the company uses today, without legal suffixes such as Ltd, Inc or GmbH.\n- founded_year: the year the company was started, as a number. Not the year it was incorporated, launched a product or was acquired. If the year can be worked out from the text, work it out.\n- hq_city: the city of the current headquarters. City name only, no state or country. Other offices, factories and past headquarters do not count.\n- category: exactly one of: Fintech, Healthtech, Edtech, Logistics, Agritech, Cybersecurity, HR Software, Retail Tech, Energy, Travel, Food & Beverage, Developer Tools.\n\nChoose the category by what the product does, not by which industry the customers are in. Example: fraud detection sold to hospitals is Cybersecurity, not Healthtech.\n\nIf the description does not state a field, use null. Do not guess.\n",
+      "overall": 1.0,
+      "fields": {
+        "company_name": 1.0,
+        "founded_year": 1.0,
+        "hq_city": 1.0,
+        "category": 1.0
+      },
+      "cases": [
+        {
+          "id": 1,
+          "tests": "Plain",
+          "text": "Veltrano Pay was founded in 2016 and is headquartered in Lisbon. Its app lets small shops accept card payments and settle the money the same day.",
+          "expected": {
+            "company_name": "Veltrano Pay",
+            "founded_year": 2016,
+            "hq_city": "Lisbon",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Veltrano Pay\", \"founded_year\": 2016, \"hq_city\": \"Lisbon\", \"category\": \"Fintech\"}",
+          "answer": {
+            "company_name": "Veltrano Pay",
+            "founded_year": 2016,
+            "hq_city": "Lisbon",
+            "category": "Fintech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 2,
+          "tests": "Plain",
+          "text": "Started in 2012, Mirehollow builds appointment and patient record software for dental clinics. The team works from its head office in Leeds.",
+          "expected": {
+            "company_name": "Mirehollow",
+            "founded_year": 2012,
+            "hq_city": "Leeds",
+            "category": "Healthtech"
+          },
+          "raw": "{\"company_name\": \"Mirehollow\", \"founded_year\": 2012, \"hq_city\": \"Leeds\", \"category\": \"Healthtech\"}",
+          "answer": {
+            "company_name": "Mirehollow",
+            "founded_year": 2012,
+            "hq_city": "Leeds",
+            "category": "Healthtech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 3,
+          "tests": "Plain",
+          "text": "Quillfern is a Toronto-based company, founded in 2019, that makes maths practice apps for primary school pupils.",
+          "expected": {
+            "company_name": "Quillfern",
+            "founded_year": 2019,
+            "hq_city": "Toronto",
+            "category": "Edtech"
+          },
+          "raw": "{\"company_name\": \"Quillfern\", \"founded_year\": 2019, \"hq_city\": \"Toronto\", \"category\": \"Edtech\"}",
+          "answer": {
+            "company_name": "Quillfern",
+            "founded_year": 2019,
+            "hq_city": "Toronto",
+            "category": "Edtech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 4,
+          "tests": "Plain",
+          "text": "From its headquarters in Rotterdam, Harrowgate Freight Systems has helped importers track sea containers since it was founded in 2008.",
+          "expected": {
+            "company_name": "Harrowgate Freight Systems",
+            "founded_year": 2008,
+            "hq_city": "Rotterdam",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Harrowgate Freight Systems\", \"founded_year\": 2008, \"hq_city\": \"Rotterdam\", \"category\": \"Logistics\"}",
+          "answer": {
+            "company_name": "Harrowgate Freight Systems",
+            "founded_year": 2008,
+            "hq_city": "Rotterdam",
+            "category": "Logistics"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 5,
+          "tests": "Plain",
+          "text": "Founded in Nairobi in 2017 and still based there, Shambira sells soil sensors and planting advice to smallholder farmers.",
+          "expected": {
+            "company_name": "Shambira",
+            "founded_year": 2017,
+            "hq_city": "Nairobi",
+            "category": "Agritech"
+          },
+          "raw": "{\"company_name\": \"Shambira\", \"founded_year\": 2017, \"hq_city\": \"Nairobi\", \"category\": \"Agritech\"}",
+          "answer": {
+            "company_name": "Shambira",
+            "founded_year": 2017,
+            "hq_city": "Nairobi",
+            "category": "Agritech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 6,
+          "tests": "Legal suffix",
+          "text": "Oxbarrow Ltd, founded in 2011, runs a hotel and rail booking site for walking holidays. Head office: Edinburgh.",
+          "expected": {
+            "company_name": "Oxbarrow",
+            "founded_year": 2011,
+            "hq_city": "Edinburgh",
+            "category": "Travel"
+          },
+          "raw": "{\"company_name\": \"Oxbarrow\", \"founded_year\": 2011, \"hq_city\": \"Edinburgh\", \"category\": \"Travel\"}",
+          "answer": {
+            "company_name": "Oxbarrow",
+            "founded_year": 2011,
+            "hq_city": "Edinburgh",
+            "category": "Travel"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 7,
+          "tests": "Legal suffix",
+          "text": "Kestwald GmbH was founded in 2014. From its Hamburg headquarters it develops software that schedules home battery charging for when power is cheapest.",
+          "expected": {
+            "company_name": "Kestwald",
+            "founded_year": 2014,
+            "hq_city": "Hamburg",
+            "category": "Energy"
+          },
+          "raw": "{\"company_name\": \"Kestwald\", \"founded_year\": 2014, \"hq_city\": \"Hamburg\", \"category\": \"Energy\"}",
+          "answer": {
+            "company_name": "Kestwald",
+            "founded_year": 2014,
+            "hq_city": "Hamburg",
+            "category": "Energy"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 8,
+          "tests": "Year missing",
+          "text": "Pennywhistle Foods makes ready-to-drink oat coffee sold in 900 stores. The company is headquartered in Portland, Oregon.",
+          "expected": {
+            "company_name": "Pennywhistle Foods",
+            "founded_year": null,
+            "hq_city": "Portland",
+            "category": "Food & Beverage"
+          },
+          "raw": "{\"company_name\": \"Pennywhistle Foods\", \"founded_year\": null, \"hq_city\": \"Portland\", \"category\": \"Food & Beverage\"}",
+          "answer": {
+            "company_name": "Pennywhistle Foods",
+            "founded_year": null,
+            "hq_city": "Portland",
+            "category": "Food & Beverage"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 9,
+          "tests": "Year missing",
+          "text": "Based in Tallinn, Lockmere scans company networks for exposed passwords. In 2022 it opened a second office in Riga.",
+          "expected": {
+            "company_name": "Lockmere",
+            "founded_year": null,
+            "hq_city": "Tallinn",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Lockmere\", \"founded_year\": null, \"hq_city\": \"Tallinn\", \"category\": \"Cybersecurity\"}",
+          "answer": {
+            "company_name": "Lockmere",
+            "founded_year": null,
+            "hq_city": "Tallinn",
+            "category": "Cybersecurity"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 10,
+          "tests": "City missing",
+          "text": "Tidewell HR has been a fully remote company with no head office since it was founded in 2020. It sells leave and payroll software to small firms.",
+          "expected": {
+            "company_name": "Tidewell HR",
+            "founded_year": 2020,
+            "hq_city": null,
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Tidewell HR\", \"founded_year\": 2020, \"hq_city\": null, \"category\": \"HR Software\"}",
+          "answer": {
+            "company_name": "Tidewell HR",
+            "founded_year": 2020,
+            "hq_city": null,
+            "category": "HR Software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 11,
+          "tests": "City missing",
+          "text": "Founded in 2013, Brindleshelf gives supermarkets a tool to plan shelves and predict stock. It has customers in Madrid, Milan and Lyon.",
+          "expected": {
+            "company_name": "Brindleshelf",
+            "founded_year": 2013,
+            "hq_city": null,
+            "category": "Retail Tech"
+          },
+          "raw": "{\"company_name\": \"Brindleshelf\", \"founded_year\": 2013, \"hq_city\": null, \"category\": \"Retail Tech\"}",
+          "answer": {
+            "company_name": "Brindleshelf",
+            "founded_year": 2013,
+            "hq_city": null,
+            "category": "Retail Tech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 12,
+          "tests": "City and year missing",
+          "text": "Forkline is a command-line tool that finds slow tests and splits them across machines. More than 4,000 engineering teams use it.",
+          "expected": {
+            "company_name": "Forkline",
+            "founded_year": null,
+            "hq_city": null,
+            "category": "Developer Tools"
+          },
+          "raw": "{\"company_name\": \"Forkline\", \"founded_year\": null, \"hq_city\": null, \"category\": \"Developer Tools\"}",
+          "answer": {
+            "company_name": "Forkline",
+            "founded_year": null,
+            "hq_city": null,
+            "category": "Developer Tools"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 13,
+          "tests": "Founded vs incorporated",
+          "text": "Two friends started Cobbleray in 2015 in a spare room. It was incorporated in 2018 and today runs its instant invoice-loan service from headquarters in Dublin.",
+          "expected": {
+            "company_name": "Cobbleray",
+            "founded_year": 2015,
+            "hq_city": "Dublin",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Cobbleray\", \"founded_year\": 2015, \"hq_city\": \"Dublin\", \"category\": \"Fintech\"}",
+          "answer": {
+            "company_name": "Cobbleray",
+            "founded_year": 2015,
+            "hq_city": "Dublin",
+            "category": "Fintech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 14,
+          "tests": "Founded vs launched",
+          "text": "Nettlebyte was founded in 2010, but its first product, a code review assistant, only launched in 2014. The company is headquartered in Zurich.",
+          "expected": {
+            "company_name": "Nettlebyte",
+            "founded_year": 2010,
+            "hq_city": "Zurich",
+            "category": "Developer Tools"
+          },
+          "raw": "{\"company_name\": \"Nettlebyte\", \"founded_year\": 2010, \"hq_city\": \"Zurich\", \"category\": \"Developer Tools\"}",
+          "answer": {
+            "company_name": "Nettlebyte",
+            "founded_year": 2010,
+            "hq_city": "Zurich",
+            "category": "Developer Tools"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 15,
+          "tests": "Founded vs acquired",
+          "text": "Acquired by a private investor in 2021, Larkmoor Health was founded in 2009. Its remote heart monitoring kit is designed at its head office in Boston.",
+          "expected": {
+            "company_name": "Larkmoor Health",
+            "founded_year": 2009,
+            "hq_city": "Boston",
+            "category": "Healthtech"
+          },
+          "raw": "{\"company_name\": \"Larkmoor Health\", \"founded_year\": 2009, \"hq_city\": \"Boston\", \"category\": \"Healthtech\"}",
+          "answer": {
+            "company_name": "Larkmoor Health",
+            "founded_year": 2009,
+            "hq_city": "Boston",
+            "category": "Healthtech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 16,
+          "tests": "Year worked out",
+          "text": "In 2024 Sundapple celebrated its tenth anniversary: ten years to the month since it was founded. Its Valencia headquarters designs rooftop solar kits.",
+          "expected": {
+            "company_name": "Sundapple",
+            "founded_year": 2014,
+            "hq_city": "Valencia",
+            "category": "Energy"
+          },
+          "raw": "{\"company_name\": \"Sundapple\", \"founded_year\": 2014, \"hq_city\": \"Valencia\", \"category\": \"Energy\"}",
+          "answer": {
+            "company_name": "Sundapple",
+            "founded_year": 2014,
+            "hq_city": "Valencia",
+            "category": "Energy"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 17,
+          "tests": "Year worked out",
+          "text": "Wrenfold was founded three years after its founders met in 2013. It is headquartered in Oslo and sells interview scheduling software to recruiters.",
+          "expected": {
+            "company_name": "Wrenfold",
+            "founded_year": 2016,
+            "hq_city": "Oslo",
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Wrenfold\", \"founded_year\": 2016, \"hq_city\": \"Oslo\", \"category\": \"HR Software\"}",
+          "answer": {
+            "company_name": "Wrenfold",
+            "founded_year": 2016,
+            "hq_city": "Oslo",
+            "category": "HR Software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 18,
+          "tests": "Moved HQ",
+          "text": "Dunmarrow was founded in Pune in 2015. In 2021 it moved its headquarters to Singapore, where it runs a van-sharing network for parcel delivery.",
+          "expected": {
+            "company_name": "Dunmarrow",
+            "founded_year": 2015,
+            "hq_city": "Singapore",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Dunmarrow\", \"founded_year\": 2015, \"hq_city\": \"Singapore\", \"category\": \"Logistics\"}",
+          "answer": {
+            "company_name": "Dunmarrow",
+            "founded_year": 2015,
+            "hq_city": "Singapore",
+            "category": "Logistics"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 19,
+          "tests": "Moved HQ",
+          "text": "Once headquartered in Chicago, Appleroost now runs from its new head office in Denver. Founded in 2006, it sells online courses for nurses.",
+          "expected": {
+            "company_name": "Appleroost",
+            "founded_year": 2006,
+            "hq_city": "Denver",
+            "category": "Edtech"
+          },
+          "raw": "{\"company_name\": \"Appleroost\", \"founded_year\": 2006, \"hq_city\": \"Denver\", \"category\": \"Edtech\"}",
+          "answer": {
+            "company_name": "Appleroost",
+            "founded_year": 2006,
+            "hq_city": "Denver",
+            "category": "Edtech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 20,
+          "tests": "Several offices",
+          "text": "Gullspire has offices in London, Dubai and Sydney, a factory in Porto and its headquarters in Copenhagen. Founded in 2018, it makes seaweed snacks.",
+          "expected": {
+            "company_name": "Gullspire",
+            "founded_year": 2018,
+            "hq_city": "Copenhagen",
+            "category": "Food & Beverage"
+          },
+          "raw": "{\"company_name\": \"Gullspire\", \"founded_year\": 2018, \"hq_city\": \"Copenhagen\", \"category\": \"Food & Beverage\"}",
+          "answer": {
+            "company_name": "Gullspire",
+            "founded_year": 2018,
+            "hq_city": "Copenhagen",
+            "category": "Food & Beverage"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 21,
+          "tests": "Renamed",
+          "text": "Founded in 2012 as TripNettle, the company changed its name to Wayloom in 2020. Wayloom plans group trips for schools from its head office in Vienna.",
+          "expected": {
+            "company_name": "Wayloom",
+            "founded_year": 2012,
+            "hq_city": "Vienna",
+            "category": "Travel"
+          },
+          "raw": "{\"company_name\": \"Wayloom\", \"founded_year\": 2012, \"hq_city\": \"Vienna\", \"category\": \"Travel\"}",
+          "answer": {
+            "company_name": "Wayloom",
+            "founded_year": 2012,
+            "hq_city": "Vienna",
+            "category": "Travel"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 22,
+          "tests": "Renamed",
+          "text": "Fernhatch, known as GreenLedger until 2019, was founded in 2011. Headquartered in Wellington, it uses drones to count livestock and check pasture.",
+          "expected": {
+            "company_name": "Fernhatch",
+            "founded_year": 2011,
+            "hq_city": "Wellington",
+            "category": "Agritech"
+          },
+          "raw": "{\"company_name\": \"Fernhatch\", \"founded_year\": 2011, \"hq_city\": \"Wellington\", \"category\": \"Agritech\"}",
+          "answer": {
+            "company_name": "Fernhatch",
+            "founded_year": 2011,
+            "hq_city": "Wellington",
+            "category": "Agritech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 23,
+          "tests": "City alias",
+          "text": "Tamarisk Lane was founded in 2016 and has its headquarters in Bangalore. It gives clothing stores one screen for stock, tills and online orders.",
+          "expected": {
+            "company_name": "Tamarisk Lane",
+            "founded_year": 2016,
+            "hq_city": "Bengaluru",
+            "category": "Retail Tech"
+          },
+          "raw": "{\"company_name\": \"Tamarisk Lane\", \"founded_year\": 2016, \"hq_city\": \"Bangalore\", \"category\": \"Retail Tech\"}",
+          "answer": {
+            "company_name": "Tamarisk Lane",
+            "founded_year": 2016,
+            "hq_city": "Bangalore",
+            "category": "Retail Tech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 24,
+          "tests": "City alias",
+          "text": "Headquartered in NYC, Ironquill was founded in 2013. It trains staff to spot phishing emails and blocks the ones they miss.",
+          "expected": {
+            "company_name": "Ironquill",
+            "founded_year": 2013,
+            "hq_city": "New York",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Ironquill\", \"founded_year\": 2013, \"hq_city\": \"New York City\", \"category\": \"Cybersecurity\"}",
+          "answer": {
+            "company_name": "Ironquill",
+            "founded_year": 2013,
+            "hq_city": "New York City",
+            "category": "Cybersecurity"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 25,
+          "tests": "Customer industry trap",
+          "text": "Bramblegate was founded in 2017 to stop ransomware in hospitals. Its software isolates infected machines within seconds. Headquarters: Tel Aviv.",
+          "expected": {
+            "company_name": "Bramblegate",
+            "founded_year": 2017,
+            "hq_city": "Tel Aviv",
+            "category": "Cybersecurity"
+          },
+          "raw": "{\"company_name\": \"Bramblegate\", \"founded_year\": 2017, \"hq_city\": \"Tel Aviv\", \"category\": \"Cybersecurity\"}",
+          "answer": {
+            "company_name": "Bramblegate",
+            "founded_year": 2017,
+            "hq_city": "Tel Aviv",
+            "category": "Cybersecurity"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 26,
+          "tests": "Customer industry trap",
+          "text": "Farmers in eleven countries borrow through Oatmere, a lending app founded in 2018. Loans are repaid after harvest. Oatmere is headquartered in Kampala.",
+          "expected": {
+            "company_name": "Oatmere",
+            "founded_year": 2018,
+            "hq_city": "Kampala",
+            "category": "Fintech"
+          },
+          "raw": "{\"company_name\": \"Oatmere\", \"founded_year\": 2018, \"hq_city\": \"Kampala\", \"category\": \"Fintech\"}",
+          "answer": {
+            "company_name": "Oatmere",
+            "founded_year": 2018,
+            "hq_city": "Kampala",
+            "category": "Fintech"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 27,
+          "tests": "Customer industry trap",
+          "text": "Banks use Pellowick to plan shifts, track holidays and run staff appraisals. The company was founded in 2007 and is headquartered in Frankfurt.",
+          "expected": {
+            "company_name": "Pellowick",
+            "founded_year": 2007,
+            "hq_city": "Frankfurt",
+            "category": "HR Software"
+          },
+          "raw": "{\"company_name\": \"Pellowick\", \"founded_year\": 2007, \"hq_city\": \"Frankfurt\", \"category\": \"HR Software\"}",
+          "answer": {
+            "company_name": "Pellowick",
+            "founded_year": 2007,
+            "hq_city": "Frankfurt",
+            "category": "HR Software"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        },
+        {
+          "id": 28,
+          "tests": "Customer industry trap",
+          "text": "Restaurants rely on Coldharbour Run for chilled deliveries: it plans routes and tracks every van's temperature. Founded in 2014, head office in Osaka.",
+          "expected": {
+            "company_name": "Coldharbour Run",
+            "founded_year": 2014,
+            "hq_city": "Osaka",
+            "category": "Logistics"
+          },
+          "raw": "{\"company_name\": \"Coldharbour Run\", \"founded_year\": 2014, \"hq_city\": \"Osaka\", \"category\": \"Logistics\"}",
+          "answer": {
+            "company_name": "Coldharbour Run",
+            "founded_year": 2014,
+            "hq_city": "Osaka",
+            "category": "Logistics"
+          },
+          "marks": {
+            "company_name": true,
+            "founded_year": true,
+            "hq_city": true,
+            "category": true
+          }
+        }
+      ]
+    }
+  }
+}
