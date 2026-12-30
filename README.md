@@ -41,7 +41,7 @@ About the $5.00 cap: Assumes a monthly refresh of 30,000 company profiles (one c
 
 - **What I would ship: Haiku 5.5 with v2.** On these cases it is equal to Opus 5.6 with v2 within noise (99.6% against 100%, one wrong answer in 240), at about 4% of the cost per call. It made up no values, and its median time was 1.3 s against 1.1 s for Opus.
 - **The saving is not the reason.** At 30,000 calls a month it is only about $78 a month.
-- **How I would watch it:** review 50 sampled live outputs a week, and switch back to Opus if the live error rate rises above the tested rate.
+- **How I would watch it:** Review 50 sampled live outputs a week and investigate every mistake. Switch back to Opus if 4 or more of the 50 are wrong in one week, or 8 or more of 200 across the last 4 weeks. An output counts as wrong if any field is wrong.
 - **Why not v3, which the gate released on Haiku?** It won by one answer in one run. Over all 60 cases and three runs, v2 made 1 mistake and v3 made 3. The gate has no minimum winning margin, so it let a chance win through. That is the next thing I would add.
 - **Prompts matter more on the smaller model,** from v1 to v2: Haiku gains 5.4 points and Opus 2.1. From v2 to v3, neither shows a clear gain.
 - **What v2 fixed:** v1 kept legal suffixes in names and guessed a founding year and city from hints. On Haiku it also described the parent company in place of the subsidiary.
