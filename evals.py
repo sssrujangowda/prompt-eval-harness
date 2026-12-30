@@ -4,6 +4,7 @@
   python evals.py tune             run the tuning set once and list mistakes; saves nothing
   python evals.py run              full run: both sets, 3 times each; needs ANTHROPIC_API_KEY
   add --via-cli to tune or run     use a logged-in `claude` command instead of a key
+  add --model claude-haiku-5-5     use the smaller model (the default is claude-opus-5-6)
 """
 import argparse
 import hashlib
@@ -15,14 +16,16 @@ import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from functools import partial
 from pathlib import Path
 from statistics import mean, median
 
 ROOT = Path(__file__).parent
-RESULTS = ROOT / "results" / "results.json"
-MODEL = "claude-opus-5-6"
 EFFORT = "low"
-PRICE = {"input": 4.00, "output": 20.00}  # US dollars per million tokens for MODEL
+PRICES = {  # US dollars per million tokens
+    "claude-opus-5-6": {"input": 4.00, "output": 20.00},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+}
 RUNS = 3
 VERSIONS = ["v1", "v2", "v3"]  # v1 is the version "in production" at the start
 SPLITS = ["tuning", "heldout"]
@@ -40,12 +43,12 @@ CITY_ALIASES = {"bangalore": "bengaluru", "gurgaon": "gurugram", "bombay": "mumb
 # --- 1. Ask the model -------------------------------------------------------
 # Both functions return the reply with its token counts and time.
 
-def ask_api(prompt, text):
+def ask_api(model, prompt, text):
     import anthropic  # only needed for live runs with a key
 
     start = time.time()
     reply = anthropic.Anthropic().messages.create(
-        model=MODEL, max_tokens=16000, system=prompt,
+        model=model, max_tokens=16000, system=prompt,
         output_config={"effort": EFFORT},
         messages=[{"role": "user", "content": text}],
     )
@@ -54,12 +57,12 @@ def ask_api(prompt, text):
             "seconds": round(time.time() - start, 2)}
 
 
-def ask_cli(prompt, text):
+def ask_cli(model, prompt, text):
     # The flags switch off local settings, tools and plugins. The CLI still adds a short
     # generic preamble of its own, which is the same for every version.
     command = ["claude", "-p", "--safe-mode", "--setting-sources", "", "--permission-mode", "default",
                "--tools", "", "--no-session-persistence", "--output-format", "json",
-               "--model", MODEL, "--effort", EFFORT, "--system-prompt", prompt]
+               "--model", model, "--effort", EFFORT, "--system-prompt", prompt]
     with tempfile.TemporaryDirectory() as empty_folder:
         done = subprocess.run(command, input=text, capture_output=True, text=True,
                               cwd=empty_folder, timeout=180, check=True)
@@ -118,12 +121,12 @@ def summarise(graded_runs):
             "made_up": mean(sum(case["made_up"] for case in run) for run in graded_runs)}
 
 
-def usage(replies, preamble):
+def usage(replies, preamble, price):
     """Average tokens, cost and time for one call, leaving out the CLI's own preamble."""
     tokens_in = mean(r["input_tokens"] for r in replies) - preamble
     tokens_out = mean(r["output_tokens"] for r in replies)
     return {"input_tokens": tokens_in, "output_tokens": tokens_out,
-            "cost_per_1000": (tokens_in * PRICE["input"] + tokens_out * PRICE["output"]) / 1000,
+            "cost_per_1000": (tokens_in * price["input"] + tokens_out * price["output"]) / 1000,
             "median_seconds": median(r["seconds"] for r in replies)}
 
 
@@ -193,7 +196,7 @@ def build_report(run_info, prompts, examples, replies):
             scores[split] = summarise([[cases[i][run] for i in ids] for run in range(run_info["runs"])])
         everything = [reply for case in cases.values() for reply in case]
         versions[version] = {"prompt": prompts[version], "scores": scores,
-                             "usage": usage(everything, run_info["preamble_tokens"]), "cases": cases}
+                             "usage": usage(everything, run_info["preamble_tokens"], PRICES[run_info["model"]]), "cases": cases}
     stats = {v: {**versions[v]["scores"]["heldout"], "cost": versions[v]["usage"]["cost_per_1000"]} for v in VERSIONS}
     return {"run": run_info, "fields": FIELDS, "examples": examples, "gate": gate(stats), "versions": versions}
 
@@ -222,8 +225,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("action", choices=["score", "tune", "run"])
     parser.add_argument("--via-cli", action="store_true")
+    parser.add_argument("--model", choices=PRICES, default="claude-opus-5-6")
     args = parser.parse_args()
-    ask = ask_cli if args.via_cli else ask_api
+    ask = partial(ask_cli if args.via_cli else ask_api, args.model)
+    results = ROOT / "results" / f"{args.model}.json"
 
     if args.action == "tune":
         return tune(ask)
@@ -231,12 +236,12 @@ def main():
         prompts, examples = load_prompts(), [e for s in SPLITS for e in load_examples(s)]
         # A one-letter call shows how many tokens the CLI adds by itself.
         preamble = ask("x", "x")["input_tokens"] if args.via_cli else 0
-        run_info = {"model": MODEL, "effort": EFFORT, "runs": RUNS, "date": date.today().isoformat(),
+        run_info = {"model": args.model, "effort": EFFORT, "runs": RUNS, "date": date.today().isoformat(),
                     "method": "Claude Code CLI" if args.via_cli else "Claude API",
                     "preamble_tokens": preamble, "prompts_fingerprint": fingerprint(prompts)}
         replies = call_all(ask, prompts, examples, RUNS)
     else:
-        saved = json.loads(RESULTS.read_text())
+        saved = json.loads(results.read_text())
         run_info, examples = saved["run"], saved["examples"]
         prompts = {v: saved["versions"][v]["prompt"] for v in VERSIONS}
         keep = ("raw", "input_tokens", "output_tokens", "seconds")
@@ -244,7 +249,7 @@ def main():
                    for v in VERSIONS}
 
     report = build_report(run_info, prompts, examples, replies)
-    RESULTS.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+    results.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     for version, data in report["versions"].items():
         held, cost = data["scores"]["heldout"], data["usage"]
         print(f"{version} held-out {held['overall']:.1%} ({held['lowest']:.1%} to {held['highest']:.1%}), "

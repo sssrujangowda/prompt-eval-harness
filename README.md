@@ -27,26 +27,32 @@ The task is to pull four fields (company name, founded year, HQ city, product ca
    - no single field drops more than 2 points
    - it costs at most $5.00 per 1,000 calls
 
+About the $5.00 cap: Assumes a monthly refresh of 30,000 company profiles (one call each) and a budget of $150 a month for this step.
+
 ## Results
 
-Claude Opus 5.6, low effort, 30 December 2026. Held-out set, average of three runs:
+30 December 2026, low effort. Held-out set, average of three runs, with the lowest and highest run:
 
-| Version | Score | Lowest to highest run | Made-up values per run | Cost per 1,000 calls | Gate |
-|---|---|---|---|---|---|
-| v1 | 97.9% | 96.3% to 98.8% | 0.7 | $1.77 | Starting version |
-| v2 | 100.0% | 100.0% to 100.0% | 0 | $2.72 | Released |
-| v3 | 100.0% | 100.0% to 100.0% | 0 | $4.09 | Blocked: no better than v2 |
+| Version | Opus 5.6 score | Cost per 1,000 | Gate | Haiku 5.5 score | Cost per 1,000 | Gate |
+|---|---|---|---|---|---|---|
+| v1 | 97.9% (96.3 to 98.8) | $1.77 | Starting version | 94.2% (92.5 to 97.5) | $0.09 | Starting version |
+| v2 | 100.0% (100 to 100) | $2.72 | Released | 99.6% (98.8 to 100) | $0.11 | Released |
+| v3 | 100.0% (100 to 100) | $4.09 | Blocked: no better than v2 | 100.0% (100 to 100) | $0.13 | Released |
 
-- **v2** fixed two kinds of mistake: v1 kept legal suffixes ("Pvt Ltd") in a company name, and in one run it took a founding year from a copyright notice and a city from a phone code.
-- **v3** cost 50% more than v2 and scored the same, so the worked examples were not worth shipping.
+- **What I would ship: Haiku 5.5 with v2.** On these cases it is equal to Opus 5.6 with v2 within noise (99.6% against 100%, one wrong answer in 240), at about 4% of the cost per call. It made up no values, and its median time was 1.3 s against 1.1 s for Opus.
+- **The saving is not the reason.** At 30,000 calls a month it is only about $78 a month.
+- **How I would watch it:** review 50 sampled live outputs a week, and switch back to Opus if the live error rate rises above the tested rate.
+- **Why not v3, which the gate released on Haiku?** It won by one answer in one run. Over all 60 cases and three runs, v2 made 1 mistake and v3 made 3. The gate has no minimum winning margin, so it let a chance win through. That is the next thing I would add.
+- **Prompts matter more on the smaller model,** from v1 to v2: Haiku gains 5.4 points and Opus 2.1. From v2 to v3, neither shows a clear gain.
+- **What v2 fixed:** v1 kept legal suffixes in names and guessed a founding year and city from hints. On Haiku it also described the parent company in place of the subsidiary.
 
 ## Limits
 
-- v2 and v3 both reach 100%, so these cases cannot tell them apart. Harder cases might.
-- v1 was already close, and only a few answers separate it from v2.
+- These cases cannot tell v2 and v3 apart on either model. Harder cases might.
+- 20 held-out cases are few. On Opus, only a few answers separate v1 from v2.
 - The prompts were frozen before the held-out cases were written, but the same author wrote both, with AI help. Cases from real users would be a stronger test.
-- One model was tested. A smaller model might gain more from the longer prompts.
-- The run went through the Claude Code CLI, which adds about 595 tokens of its own to every call. That is the same for all versions and is left out of the cost.
+- Both models are from one provider.
+- The runs went through the Claude Code CLI, which adds about 600 tokens of its own to every call. That is the same for all versions and is left out of the cost.
 
 ## An earlier version of this test
 
@@ -73,6 +79,7 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...   # read from the environment, never saved
 python evals.py tune           # tuning set once, for editing prompts; saves nothing
 python evals.py run            # everything, three times (540 calls)
+python evals.py run --model claude-haiku-5-5
 ```
 
 Run the tests with `pytest`.

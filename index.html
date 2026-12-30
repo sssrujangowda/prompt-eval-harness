@@ -47,9 +47,25 @@ pre{white-space:pre-wrap;font-size:13px;margin:10px 0 0}
   <p>A prompt edit can quietly make an LLM worse. Here, every prompt version answers the same made-up test cases, each field is graded, and a release gate decides whether the new version may replace the current one.</p>
   <p class="muted" id="run">Loading results…</p>
 
+  <h2>Two models, same prompts and cases</h2>
+  <p class="muted">Held-out score and cost per 1,000 calls. "Released" and "blocked" are the gate's decisions for that model.</p>
+  <div class="scroll"><table class="num" id="models"></table></div>
+  <div class="card" style="margin-top:14px">
+    <p style="max-width:none"><strong>What I would ship: Claude Haiku 5.5 with v2.</strong> On these cases it is equal to Opus 5.6 with v2 within noise (99.6% against 100%, one wrong answer in 240), at about 4% of the cost per call. It made up no values, and its median time was 1.3 s against 1.1 s for Opus.</p>
+    <p style="max-width:none"><strong>The saving is not the reason.</strong> At 30,000 calls a month it is only about $78 a month.</p>
+    <p style="max-width:none"><strong>How I would watch it:</strong> review 50 sampled live outputs a week, and switch back to Opus if the live error rate rises above the tested rate.</p>
+    <p style="max-width:none"><strong>Why not v3, which the gate released on Haiku?</strong> It won by one answer in one run. Over all 60 cases and three runs, v2 made 1 mistake and v3 made 3, so v3 is not shown to be better and it costs more. The gate would need a minimum winning margin to catch this.</p>
+    <p style="max-width:none"><strong>Do the prompts matter more on the smaller model?</strong> Yes, from v1 to v2: Haiku gains 5.4 points and Opus 2.1. From v2 to v3, neither model shows a clear gain.</p>
+  </div>
+
+  <h2>Details by model</h2>
+  <label>Model <select id="model"></select></label>
+
   <h2>Release gate</h2>
   <p class="muted" id="rule"></p>
   <div class="gate" id="gate"></div>
+
+  <p class="muted" style="margin-top:10px">About the $5.00 cap: Assumes a monthly refresh of 30,000 company profiles (one call each) and a budget of $150 a month for this step.</p>
 
   <h2>Held-out scores</h2>
   <p class="muted">These decide the gate. The prompts were frozen before these cases were written. Each score is the average of the runs, with the lowest and highest run beside it.</p>
@@ -72,9 +88,9 @@ pre{white-space:pre-wrap;font-size:13px;margin:10px 0 0}
 
   <h2>What this does not show</h2>
   <ul class="muted" style="max-width:760px">
-    <li>v2 and v3 both reach 100%, so these cases cannot tell them apart. Harder cases might.</li>
-    <li>v1 was already close. A few answers separate it from v2, so the gap is small.</li>
-    <li>The same author wrote the prompts and both sets, with AI help. One model was tested.</li>
+    <li>These cases cannot tell v2 and v3 apart on either model. Harder cases might.</li>
+    <li>20 held-out cases are few. On Opus, only a few answers separate v1 from v2.</li>
+    <li>The same author wrote the prompts and both sets, with AI help. Both models are from one provider.</li>
   </ul>
 
   <h2>The prompts</h2>
@@ -97,14 +113,14 @@ function el(tag, text, className, children = []) {
   return node;
 }
 const row = cells => el("tr", null, "", cells);
-const table = (id, heads, rows) => $(id).append(
+const table = (id, heads, rows) => $(id).replaceChildren(
   el("thead", null, "", [row(heads.map(h => el("th", h)))]),
   el("tbody", null, "", rows.map(([first, ...rest]) => row([el("th", first), ...rest.map(t => el("td", t))]))));
 
 function renderGate({gate}) {
   $("rule").textContent = `A new version must pass every rule on the held-out set. ` +
     `The current version at the start was ${gate.starting_version}. Released now: ${gate.released}.`;
-  $("gate").append(...gate.decisions.map(d => el("div", null, "card " + (d.passed ? "pass" : "fail"), [
+  $("gate").replaceChildren(...gate.decisions.map(d => el("div", null, "card " + (d.passed ? "pass" : "fail"), [
     el("strong", `${d.version} against ${d.compared_with}: ${d.passed ? "✓ passed" : "✗ blocked"}`, d.passed ? "ok" : "no"),
     el("ul", null, "rules", d.rules.map(r => el("li", null, "", [
       el("span", (r.passed ? "✓ " : "✗ ") + r.rule, r.passed ? "ok" : "no"),
@@ -152,17 +168,37 @@ function renderCases({versions, fields, examples}) {
   ])));
 }
 
-fetch("results/results.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
-  const {model, date, method, effort, runs} = data.run;
-  const size = s => data.examples.filter(e => e.split === s).length;
-  $("run").textContent = `Saved results from a real run: ${size("tuning")} tuning and ${size("heldout")} held-out cases, ${runs} runs each, ` +
-    `${model} at ${effort} effort, through the ${method}, ${date}. No API key is needed to view them.`;
-  $("split").onchange = () => renderCases(data);
+const MODELS = {"claude-opus-5-6": "Claude Opus 5.6", "claude-haiku-5-5": "Claude Haiku 5.5"};
+
+function renderModels(all) {
+  const verdict = (gate, v) => {
+    const d = gate.decisions.find(x => x.version === v);
+    return !d ? "starting version" : d.passed ? "released" : "blocked";
+  };
+  table("models", ["Version", ...all.flatMap(d => [MODELS[d.run.model], "Cost", "Gate"])],
+    Object.keys(all[0].versions).map(v => [v, ...all.flatMap(d => [
+      pct(d.versions[v].scores.heldout.overall), "$" + d.versions[v].usage.cost_per_1000.toFixed(2), verdict(d.gate, v)])]));
+}
+
+function renderDetails(data) {
   renderGate(data); renderTables(data); renderCases(data);
-  $("prompts").append(...Object.entries(data.versions).map(([name, v]) =>
+  $("split").onchange = () => renderCases(data);
+}
+
+const load = model => fetch(`results/${model}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+Promise.all(Object.keys(MODELS).map(load)).then(all => {
+  const {date, method, effort, runs} = all[0].run;
+  const size = s => all[0].examples.filter(e => e.split === s).length;
+  $("run").textContent = `Saved results from real runs: ${size("tuning")} tuning and ${size("heldout")} held-out cases, ${runs} runs each, ` +
+    `${effort} effort, through the ${method}, ${date}. No API key is needed to view them.`;
+  renderModels(all);
+  $("model").append(...all.map((d, i) => new Option(MODELS[d.run.model], i)));
+  $("model").onchange = () => renderDetails(all[$("model").value]);
+  renderDetails(all[0]);
+  $("prompts").append(...Object.entries(all[0].versions).map(([name, v]) =>
     el("details", null, "", [el("summary", name), el("pre", v.prompt)])));
 }).catch(error => {
-  $("run").textContent = `Could not load results/results.json (${error.message}). If you opened the file directly, run: python -m http.server`;
+  $("run").textContent = `Could not load the results (${error.message}). If you opened the file directly, run: python -m http.server`;
 });
 </script>
 </body>

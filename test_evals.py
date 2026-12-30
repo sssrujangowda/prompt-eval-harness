@@ -1,6 +1,6 @@
 import pytest
 
-from evals import FIELDS, check, count_made_up, gate, grade, parse, summarise, usage
+from evals import FIELDS, PRICES, check, count_made_up, gate, grade, parse, summarise, usage
 
 EXPECTED = {"company_name": "Acme", "founded_year": 2015, "hq_city": "Bengaluru", "category": "Fintech"}
 
@@ -50,7 +50,7 @@ def test_summary_gives_mean_and_spread():
 
 def test_cost_uses_list_prices_and_leaves_out_the_preamble():
     reply = {"input_tokens": 1500, "output_tokens": 100, "seconds": 2}
-    assert usage([reply], preamble=500)["cost_per_1000"] == pytest.approx(6.0)  # 1000 x $4/M + 100 x $20/M
+    assert usage([reply], 500, PRICES["claude-opus-5-6"])["cost_per_1000"] == pytest.approx(6.0)  # 1000 x $4/M + 100 x $20/M
 
 
 def test_each_rule_blocks_on_its_own():
