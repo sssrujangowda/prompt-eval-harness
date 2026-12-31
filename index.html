@@ -39,10 +39,15 @@ select,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-
 details{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 16px}
 summary{cursor:pointer;font-weight:600}
 pre{white-space:pre-wrap;font-size:13px;margin:10px 0 0}
+@media (prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-group(root){animation-duration:.35s}
+}
 </style>
 </head>
 <body>
 <main>
+  <p><a href="https://sssrujangowda.github.io/#demos">← Srujan's portfolio</a></p>
   <h1>Prompt eval harness</h1>
   <p>A prompt edit can quietly make an LLM worse. Here, every prompt version answers the same made-up test cases, each field is graded, and a release gate decides whether the new version may replace the current one.</p>
   <p class="muted" id="run" role="status">Loading results…</p>
